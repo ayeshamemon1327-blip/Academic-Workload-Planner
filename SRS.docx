@@ -1,0 +1,410 @@
+# SOFTWARE REQUIREMENTS SPECIFICATION (SRS)
+
+## Academic Workload Planner
+
+**Course:** CSC3109 – Introduction to Software Engineering  
+**University:** SZABIST University, Larkana Campus  
+**Department:** Computer Science  
+**Instructor:** Abdul Muqtadar  
+**Project:** Academic Workload Planner  
+**Version:** 1.0
+
+---
+
+## 1. Introduction
+
+### 1.1 Purpose
+
+The purpose of this document is to define the functional and non-functional requirements of the Academic Workload Planner.
+
+The application helps students manage academic courses, organize tasks, calculate priorities, monitor study workload, identify deadline conflicts, generate study schedules, and track academic progress.
+
+### 1.2 Scope
+
+Academic Workload Planner is a local, multi-user application developed using Python and Streamlit.
+
+The application provides:
+
+- Course and task management.
+- Task priority calculation.
+- Daily and weekly workload analysis.
+- Deadline and conflict detection.
+- Task dependency management.
+- Study schedule generation.
+- Academic progress analytics.
+- User registration, login, authentication, and authorization.
+
+The application uses SQLite for local database storage and JWT for authentication.
+
+### 1.3 Intended Audience
+
+This document is intended for:
+- Project developers.
+- Project instructor.
+- Students using the application.
+- Software testers.
+
+## 2. Overall Description
+
+### 2.1 Product Perspective
+
+The Academic Workload Planner is a standalone local application. It uses a layered architecture in which Streamlit provides the user interface, Python modules implement application logic, and SQLite stores application data.
+
+### 2.2 Product Functions
+
+The main functions are:
+
+1. Register and authenticate users.
+2. Create and manage academic courses.
+3. Create and manage academic tasks.
+4. Calculate task priority scores.
+5. Analyze daily and weekly workloads.
+6. Detect deadline and scheduling conflicts.
+7. Manage task dependencies.
+8. Generate suggested study schedules.
+9. Display academic progress analytics.
+10. Protect user data through authorization and ownership checks.
+
+### 2.3 User Roles
+
+**Student/User**
+
+- Register an account.
+- Log in and log out.
+- Manage personal courses and tasks.
+- Set daily study availability.
+- Manage task dependencies.
+- View priorities and workload.
+- Generate study schedules.
+- View personal academic analytics.
+
+No separate administrator role is assumed in this specification.
+
+### 2.4 Operating Environment
+
+- Operating System: Windows or another Python-supported operating system.
+- Programming Language: Python.
+- User Interface: Streamlit.
+- Database: SQLite.
+- Browser: Modern web browser.
+- Testing Framework: Pytest.
+
+## 3. Functional Requirements
+
+### FR-01: Course and Task Management
+
+The system shall allow authenticated users to:
+
+- Add courses with course names and course codes.
+- View their courses.
+- Update course information.
+- Delete courses.
+- Add academic tasks.
+- View, update, and delete tasks.
+
+Each task shall contain:
+- Task title.
+- Associated course.
+- Due date.
+- Importance.
+- Estimated effort in hours.
+- Task status.
+
+### FR-02: Smart Priority Management
+
+The system shall calculate task priority using:
+
+- Urgency (U).
+- Importance (I).
+- Estimated Effort (E).
+
+The calculated priority score shall help users identify which tasks should receive attention first.
+
+### FR-03: Workload Analysis
+
+The system shall:
+
+- Calculate total estimated workload for a selected day.
+- Calculate weekly workload.
+- Compare workload with available study hours.
+- Identify overloaded days or periods.
+
+### FR-04: Deadline and Conflict Detection
+
+The system shall identify:
+
+- Overloaded study days.
+- Several tasks with close deadlines.
+- Tasks with insufficient remaining preparation time.
+- Dependencies that cannot be completed before dependent task deadlines.
+
+### FR-05: Study Schedule Generation
+
+The system shall generate suggested study schedules using a documented heuristic.
+
+The scheduling process shall consider:
+
+- Task deadlines.
+- Task priority.
+- Remaining estimated effort.
+- Task dependencies.
+- Daily study capacity.
+
+The system shall not allocate more study hours than the user's available daily capacity. Tasks that cannot be scheduled shall be reported.
+
+### FR-06: Task Dependencies
+
+The system shall allow users to create prerequisite relationships between tasks.
+
+- A dependent task cannot be completed while its prerequisites remain incomplete.
+- Self-dependencies shall be rejected.
+- Circular dependencies shall be rejected where dependency chains are supported.
+
+### FR-07: Progress Analytics
+
+The system shall calculate and display:
+
+- Completed tasks.
+- Pending tasks.
+- Overdue tasks.
+- Remaining estimated workload.
+- Completion percentage.
+
+All analytics shall be calculated from actual application data.
+
+### FR-08: Account Registration and Login
+
+The system shall:
+
+- Allow users to register accounts.
+- Validate registration inputs.
+- Prevent duplicate account identifiers.
+- Authenticate users using valid credentials.
+- Store passwords using bcrypt hashing.
+- Never store plaintext passwords.
+
+### FR-09: JWT Authentication
+
+The system shall:
+
+- Issue a signed JWT after successful login.
+- Include user identification, issue time, and expiration claims.
+- Validate token signatures and expiration.
+- Reject missing, malformed, expired, and invalid-signature tokens safely.
+
+### FR-10: Multiple Streamlit Views
+
+The system shall provide separate views for authentication and relevant student workflows.
+
+After login, users shall access their protected academic dashboards and application functions.
+
+All protected operations shall enforce authorization and ownership checks.
+
+### FR-11: Logout and Session Handling
+
+The system shall:
+
+- Provide a logout function.
+- Clear locally held authentication state and token.
+- Enforce token expiration.
+- Require users to authenticate again when their session expires.
+
+## 4. Non-Functional Requirements
+
+### NFR-01: Usability
+
+The application shall provide an understandable interface that students can use without specialist knowledge.
+
+### NFR-02: Maintainability
+
+The application shall separate presentation, business logic, and database responsibilities.
+
+### NFR-03: Modularity
+
+Priority calculation, workload analysis, dependency validation, scheduling, and analytics shall be maintained in logically separate modules.
+
+### NFR-04: Reliability
+
+The application shall validate inputs and handle missing, invalid, boundary, and conflicting data safely.
+
+### NFR-05: Data Integrity
+
+The system shall preserve valid database relationships and task status rules.
+
+### NFR-06: Portability
+
+The project shall include installation and execution instructions for local environments.
+
+### NFR-07: Traceability
+
+Requirements shall be mapped to design elements, implementation modules, and test cases.
+
+### NFR-08: Privacy
+
+The system shall prevent one user from accessing another user's courses, tasks, workload, or analytics.
+
+## 5. Use Cases
+
+### UC-01: Register Account
+
+**Actor:** Student
+
+1. Student opens the application.
+2. Student enters registration information.
+3. System validates the information.
+4. System checks for duplicate account identifiers.
+5. System hashes the password.
+6. System creates the account.
+
+**Expected Result:** A new account is created successfully.
+
+### UC-02: Login
+
+**Actor:** Student
+
+1. Student enters username and password.
+2. System verifies the credentials.
+3. System generates a signed JWT.
+4. Student receives access to the dashboard.
+
+**Expected Result:** Authenticated access is granted.
+
+### UC-03: Manage Courses and Tasks
+
+**Actor:** Authenticated Student
+
+1. Student opens course or task management.
+2. Student adds, views, updates, or deletes records.
+3. System validates the requested operation.
+4. System saves the changes in SQLite.
+
+**Expected Result:** Academic records are maintained successfully.
+
+### UC-04: Analyze Workload
+
+**Actor:** Authenticated Student
+
+1. Student selects a day or week.
+2. System calculates estimated workload.
+3. System compares workload with availability.
+4. System displays overload information.
+
+**Expected Result:** Student can understand workload and available capacity.
+
+### UC-05: Generate Study Schedule
+
+**Actor:** Authenticated Student
+
+1. Student requests a study schedule.
+2. System retrieves tasks and availability.
+3. System considers priorities, deadlines, effort, and dependencies.
+4. System generates schedule recommendations.
+5. System reports tasks that cannot be scheduled.
+
+**Expected Result:** A suggested study schedule is displayed.
+
+### UC-06: View Progress Analytics
+
+**Actor:** Authenticated Student
+
+1. Student opens analytics.
+2. System retrieves the student's academic records.
+3. System calculates progress indicators.
+4. System displays the results.
+
+**Expected Result:** Student can monitor academic progress.
+
+### UC-07: Logout
+
+**Actor:** Authenticated Student
+
+1. Student selects logout.
+2. System clears authentication state.
+3. System returns the user to the login view.
+
+**Expected Result:** Protected access ends.
+
+## 6. User Stories
+
+- As a student, I want to create courses so I can organize my subjects.
+- As a student, I want to add tasks and deadlines so I can manage academic work.
+- As a student, I want priority scores so I can decide what to work on first.
+- As a student, I want workload analysis so I can understand my available study capacity.
+- As a student, I want conflict detection so I can identify planning problems.
+- As a student, I want task dependencies so I can manage prerequisite work.
+- As a student, I want schedule recommendations so I can plan study time.
+- As a student, I want progress analytics so I can monitor completed and pending work.
+- As a student, I want secure login so my academic information remains private.
+
+## 7. Assumptions and Dependencies
+
+1. Users have access to a computer capable of running Python.
+2. Python and required project dependencies are installed.
+3. Users provide valid course, task, deadline, effort, and availability information.
+4. SQLite is available for local database storage.
+5. Users have a modern web browser.
+6. JWT and bcrypt libraries are available through project dependencies.
+
+## 8. Constraints
+
+- The application runs locally.
+- SQLite is used as the relational database.
+- Streamlit is used for the user interface.
+- JWT is used for authentication.
+- The application does not require cloud deployment.
+- Third-party API integration is excluded.
+- Advanced AI/ML models are excluded.
+- Mobile application development is excluded.
+- The application is not intended to be a fully polished commercial product.
+
+## 9. Security Requirements
+
+1. Passwords must be stored as secure hashes.
+2. Authentication must use signed JWT tokens.
+3. Expired and invalid tokens must be rejected.
+4. Protected operations must validate authentication.
+5. Users must only access their own academic records.
+6. Database operations must enforce user ownership.
+7. Logout must clear the local authentication state.
+
+## 10. Acceptance Criteria
+
+The project will be considered acceptable when:
+
+1. Users can register and log in successfully.
+2. Incorrect credentials are rejected.
+3. Passwords are stored as hashes.
+4. JWT claims, signatures, and expiry are validated.
+5. Users can perform course and task CRUD operations.
+6. Task priority scores are calculated.
+7. Daily and weekly workloads are calculated correctly.
+8. Scheduling conflicts are identified.
+9. Task dependency rules are enforced.
+10. Generated schedules respect daily capacity.
+11. Academic analytics display calculated results.
+12. Users cannot access another user's records.
+13. Logout clears authentication state.
+14. Automated unit and integration tests execute successfully.
+15. The application can be installed and run locally using the README instructions.
+
+## 11. Requirements Traceability
+
+| Requirement | Implementation Module | Related Tests |
+|---|---|---|
+| FR-01 | management.py | Course/task and user isolation tests |
+| FR-02 | priority.py | test_priority.py |
+| FR-03 | workload.py | test_workload.py |
+| FR-04 | conflicts.py | test_conflicts.py |
+| FR-05 | scheduling.py | test_scheduling.py |
+| FR-06 | dependencies.py | test_dependencies.py |
+| FR-07 | analytics.py | test_integration.py |
+| FR-08 | auth.py | test_auth.py |
+| FR-09 | auth.py | test_auth.py |
+| FR-10 | app.py, authorization.py | test_authorization.py |
+| FR-11 | app.py, authorization.py | test_authorization.py |
+
+## 12. Conclusion
+
+The Academic Workload Planner provides students with a structured way to manage academic activities, prioritize tasks, analyze workloads, identify conflicts, generate study schedules, and monitor progress.
+
+This SRS defines the requirements that guide the design, implementation, and testing of the application.
